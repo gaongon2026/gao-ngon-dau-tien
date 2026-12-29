@@ -1,2 +1,27 @@
-# gao-ngon-dau-tien
-Repo đầu tiên của Gạo Ngon, tạo cùng Lux
+# Tìm tin tức giá gạo trực tuyến
+
+Ứng dụng web tĩnh giúp tìm tin mới về giá lúa, giá gạo trong nước và giá gạo xuất khẩu.
+
+## Tính năng
+
+- Tìm theo từ khóa tự nhập, ví dụ `giá lúa OM5451` hoặc `giá gạo ST25`.
+- Lọc tin trong 24 giờ, 7 ngày hoặc 30 ngày qua.
+- Gợi ý nhanh các chủ đề giá gạo, giá lúa và thị trường lúa gạo đồng bằng sông Cửu Long.
+- Hiển thị tiêu đề, nguồn báo và thời gian đăng, bấm để mở bài gốc.
+- Nếu không tải trực tiếp được danh sách tin, ứng dụng đưa liên kết dự phòng tới Google News, Bing News và tìm kiếm web.
+
+Nguồn tin lấy từ Google News RSS. Ứng dụng không tự bịa giá, hãy mở bài gốc để kiểm chứng giá và ngày đăng trước khi mua bán.
+
+## Chạy thử
+
+Mở trực tiếp `index.html` trong trình duyệt, hoặc chạy máy chủ tĩnh:
+
+```bash
+python3 -m http.server 8000
+```
+
+Rồi mở http://localhost:8000
+
+## Đưa lên GitHub Pages
+
+Trong repo, vào **Settings → Pages**, chọn nhánh `main` và thư mục gốc `/`, rồi lưu. GitHub sẽ cấp địa chỉ trang web công khai cho ứng dụng.
