@@ -64,10 +64,11 @@ for (const text of SUGGESTIONS) {
   chipsEl.appendChild(chip);
 }
 
-function rssUrl(query, when) {
-  const q = encodeURIComponent(`${query} when:${when}`);
-  return `https://news.google.com/rss/search?q=${q}&hl=vi&gl=VN&ceid=VN:vi`;
-}
+// Giai đoạn 2: gọi API riêng trên Vercel, không qua proxy công cộng.
+// Bản GitHub Pages không có API nên gọi sang bản Vercel (API mở CORS).
+const API_BASE = location.hostname.endsWith("github.io")
+  ? "https://gao-ngon-dau-tien.vercel.app"
+  : "";
 
 function fallbackLinks(query) {
   const q = encodeURIComponent(query);
@@ -94,55 +95,87 @@ function renderFallback(query, message) {
   }
 }
 
-async function search() {
-  const query = queryInput.value.trim() || "giá gạo hôm nay";
-  const when = whenSelect.value;
-  statusEl.textContent = "Đang tìm tin mới...";
+// Cache 10 phút trong phiên trình duyệt và timeout 8 giây khi gọi API;
+// khử trùng và sắp xếp tin mới nhất do API phía máy chủ xử lý.
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 8000;
+
+function cacheKey(query, when) {
+  return `rice-news:${when}:${query.toLowerCase()}`;
+}
+
+function readCache(query, when) {
+  try {
+    const raw = sessionStorage.getItem(cacheKey(query, when));
+    if (!raw) return null;
+    const entry = JSON.parse(raw);
+    if (Date.now() - entry.savedAt > CACHE_TTL_MS) return null;
+    return entry.items;
+  } catch (error) { return null; }
+}
+
+function writeCache(query, when, items) {
+  try {
+    sessionStorage.setItem(cacheKey(query, when), JSON.stringify({ savedAt: Date.now(), items }));
+  } catch (error) { /* cache chỉ là tối ưu, lỗi thì bỏ qua */ }
+}
+
+async function fetchWithTimeout(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+
+function renderItems(items, query, note) {
+  statusEl.textContent = note
+    ? `Tìm thấy ${items.length} tin cho “${query}” (${note}).`
+    : `Tìm thấy ${items.length} tin cho “${query}”.`;
   resultsEl.innerHTML = "";
-  const feed = rssUrl(query, when);
-  const proxies = [
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(feed)}`,
-    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(feed)}`
-  ];
-  let xmlText = null;
-  for (const url of proxies) {
-    try {
-      const response = await fetch(url);
-      if (!response.ok) continue;
-      const text = await response.text();
-      if (text.includes("<item>")) { xmlText = text; break; }
-    } catch (error) { /* thử nguồn dự phòng tiếp theo */ }
-  }
-  if (!xmlText) {
-    renderFallback(query, "Chưa tải trực tiếp được danh sách tin, bạn mở các nguồn dưới đây nhé:");
-    return;
-  }
-  const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-  const items = [...doc.querySelectorAll("item")].slice(0, 30);
-  if (!items.length) {
-    renderFallback(query, "Chưa thấy tin nào khớp, thử mở các nguồn dưới đây nhé:");
-    return;
-  }
-  statusEl.textContent = `Tìm thấy ${items.length} tin cho “${query}”.`;
   for (const item of items) {
-    const title = item.querySelector("title")?.textContent ?? "Tin giá gạo";
-    const link = item.querySelector("link")?.textContent ?? "#";
-    const source = item.querySelector("source")?.textContent ?? "";
-    const pubDate = item.querySelector("pubDate")?.textContent ?? "";
-    const dateText = pubDate ? new Date(pubDate).toLocaleString("vi-VN") : "";
+    const dateText = item.pubDate ? new Date(item.pubDate).toLocaleString("vi-VN") : "";
     const card = document.createElement("article");
     card.className = "card";
     const anchor = document.createElement("a");
-    anchor.href = link;
+    anchor.href = item.link;
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";
-    anchor.textContent = title;
+    anchor.textContent = item.title;
     const meta = document.createElement("div");
     meta.className = "meta";
-    meta.textContent = [source, dateText].filter(Boolean).join(" · ");
+    meta.textContent = [item.source, dateText].filter(Boolean).join(" · ");
     card.append(anchor, meta);
     resultsEl.appendChild(card);
   }
+}
+
+async function search() {
+  const query = queryInput.value.trim() || "giá gạo hôm nay";
+  const when = whenSelect.value;
+  const cached = readCache(query, when);
+  if (cached && cached.length) {
+    renderItems(cached, query, "bản lưu trong 10 phút gần nhất");
+    return;
+  }
+  statusEl.textContent = "Đang tìm tin mới...";
+  resultsEl.innerHTML = "";
+  let data = null;
+  try {
+    const apiUrl = `${API_BASE}/api/news?q=${encodeURIComponent(query)}&when=${encodeURIComponent(when)}`;
+    const response = await fetchWithTimeout(apiUrl);
+    if (response.ok) data = await response.json();
+  } catch (error) { /* API lỗi hoặc hết giờ: hiện liên kết dự phòng bên dưới */ }
+  const items = Array.isArray(data?.items) ? data.items : [];
+  if (!items.length) {
+    renderFallback(query, "Chưa tải trực tiếp được danh sách tin, bạn mở các nguồn dưới đây nhé:");
+    return;
+  }
+  writeCache(query, when, items);
+  renderItems(items, query, data.stale ? "nguồn tin đang lỗi, đây là bản lưu gần nhất" : "");
 }
 
 form.addEventListener("submit", (event) => { event.preventDefault(); search(); });

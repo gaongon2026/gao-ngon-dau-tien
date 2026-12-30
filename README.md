@@ -9,6 +9,10 @@
 - Gợi ý nhanh các chủ đề giá gạo, giá lúa và thị trường lúa gạo đồng bằng sông Cửu Long.
 - Hiển thị tiêu đề, nguồn báo và thời gian đăng, bấm để mở bài gốc.
 - Nếu không tải trực tiếp được danh sách tin, ứng dụng đưa liên kết dự phòng tới Google News, Bing News và tìm kiếm web.
+- Kết quả tìm kiếm được lưu đệm 10 phút trong phiên trình duyệt, mỗi lần gọi API có giới hạn chờ 8 giây, tin trùng bị loại và tin mới nhất hiển thị trước.
+- Tin được lấy qua API riêng `GET /api/news?q=...&when=1d|7d|30d` chạy trên Vercel: máy chủ gọi Google News RSS thay trình duyệt (không qua proxy công cộng), lưu đệm 15 phút, giới hạn 60 yêu cầu/phút cho mỗi địa chỉ IP, nguồn tin lỗi thì trả bản lưu cũ. Bản GitHub Pages gọi sang API của bản Vercel.
+
+Thiết kế hệ thống và lộ trình mở rộng theo giai đoạn nằm ở [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Nguồn tin lấy từ Google News RSS. Ứng dụng không tự bịa giá, hãy mở bài gốc để kiểm chứng giá và ngày đăng trước khi mua bán.
 
