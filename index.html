@@ -23,6 +23,17 @@
   .card a { color: inherit; text-decoration: none; font-weight: 650; font-size: 1.05rem; }
   .card a:hover { text-decoration: underline; }
   .meta { opacity: .75; font-size: .9rem; margin-top: .35rem; }
+  .prices { margin: 0 0 1.5rem; }
+  .prices h2 { font-size: 1.25rem; margin: 0 0 .3rem; }
+  .prices .note { opacity: .8; font-size: .92rem; margin: 0 0 .8rem; }
+  .prices table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  @media (prefers-color-scheme: dark) { .prices table { background: #222716; } }
+  .prices th, .prices td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid rgba(128,140,90,.25); vertical-align: top; }
+  .prices th { font-size: .9rem; opacity: .85; }
+  .prices .price { font-weight: 700; white-space: nowrap; }
+  .prices .src { font-size: .85rem; opacity: .8; }
+  .prices .src a { color: inherit; }
+  .prices .pending { font-size: .92rem; opacity: .85; margin-top: .7rem; }
   footer { text-align: center; padding: 2rem 1rem; opacity: .75; font-size: .9rem; }
 </style>
 </head>
@@ -32,6 +43,12 @@
   <p class="sub">Tin mới về giá lúa, giá gạo trong nước và xuất khẩu, cập nhật từ Google News.</p>
 </header>
 <main>
+  <section class="prices" aria-live="polite">
+    <h2>Bảng giá đã kiểm chứng</h2>
+    <p class="note">Chỉ công bố khi ít nhất 2 nguồn độc lập khớp nhau. Giá theo thời điểm, xác nhận lại khi mua bán.</p>
+    <div id="price-table"><p class="status">Đang tải bảng giá...</p></div>
+    <p class="pending" id="price-pending"></p>
+  </section>
   <form id="search-form">
     <input id="query" type="search" value="giá gạo hôm nay" aria-label="Từ khóa tìm kiếm" placeholder="Ví dụ: giá lúa OM5451, giá gạo xuất khẩu...">
     <select id="when" aria-label="Khoảng thời gian">
@@ -178,7 +195,76 @@ async function search() {
   renderItems(items, query, data.stale ? "nguồn tin đang lỗi, đây là bản lưu gần nhất" : "");
 }
 
+function formatPrice(value) {
+  return Number(value).toLocaleString("vi-VN");
+}
+
+async function loadPrices() {
+  const tableEl = document.getElementById("price-table");
+  const pendingEl = document.getElementById("price-pending");
+  try {
+    const response = await fetchWithTimeout(`${API_BASE}/api/prices`);
+    if (!response.ok) throw new Error("prices unavailable");
+    const data = await response.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (!items.length) {
+      tableEl.innerHTML = "";
+      const empty = document.createElement("p");
+      empty.className = "status";
+      empty.textContent = "Chưa có giá nào qua được cổng kiểm chứng nhiều nguồn.";
+      tableEl.appendChild(empty);
+    } else {
+      const table = document.createElement("table");
+      const head = document.createElement("tr");
+      for (const label of ["Loại", "Giá", "Ngày", "Nguồn kiểm chứng"]) {
+        const th = document.createElement("th");
+        th.textContent = label;
+        head.appendChild(th);
+      }
+      table.appendChild(head);
+      for (const item of items) {
+        const row = document.createElement("tr");
+        const name = document.createElement("td");
+        name.textContent = `${item.category} ${item.commodity} (${item.region})`;
+        const price = document.createElement("td");
+        price.className = "price";
+        price.textContent = `${formatPrice(item.price_low)}–${formatPrice(item.price_high)} ${item.unit}`;
+        const date = document.createElement("td");
+        date.textContent = new Date(`${item.observed_on}T00:00:00`).toLocaleDateString("vi-VN");
+        const src = document.createElement("td");
+        src.className = "src";
+        item.sources.forEach((source, index) => {
+          if (index) src.appendChild(document.createTextNode(", "));
+          const link = document.createElement("a");
+          link.href = source.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = source.name;
+          src.appendChild(link);
+        });
+        row.append(name, price, date, src);
+        table.appendChild(row);
+      }
+      tableEl.innerHTML = "";
+      tableEl.appendChild(table);
+    }
+    const pending = Array.isArray(data.pending) ? data.pending : [];
+    if (pending.length) {
+      const labels = pending.map((item) =>
+        `${item.category} ${item.commodity} (${item.status === "source_conflict" ? "nguồn đang chênh nhau" : "mới có một nguồn"})`);
+      pendingEl.textContent = `Đang kiểm chứng thêm, chưa công bố giá: ${labels.join("; ")}.`;
+    }
+  } catch (error) {
+    tableEl.innerHTML = "";
+    const failed = document.createElement("p");
+    failed.className = "status";
+    failed.textContent = "Chưa tải được bảng giá, bạn xem tin tức bên dưới nhé.";
+    tableEl.appendChild(failed);
+  }
+}
+
 form.addEventListener("submit", (event) => { event.preventDefault(); search(); });
+loadPrices();
 search();
 </script>
 </body>

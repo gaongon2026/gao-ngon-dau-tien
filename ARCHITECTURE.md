@@ -53,7 +53,7 @@ GET /api/news?q=gia+gao+ST25&when=7d
 - Khi nguồn tin lỗi, trả bản cache cũ kèm cờ `stale` thay vì lỗi trắng.
 - Ghi nhật ký: thời gian phản hồi, tỉ lệ trúng cache, lỗi nguồn tin.
 
-### Giai đoạn 3 — khi cần dữ liệu giá thật, không chỉ tin tức
+### Giai đoạn 3 — bảng giá thật trên Neon (Gạo chọn làm luôn ngày 2026-12-30)
 
 Dùng Neon Postgres đã có, kết hợp skill **Bảng giá gạo nhiều nguồn**:
 
