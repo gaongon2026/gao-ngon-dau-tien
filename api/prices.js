@@ -66,7 +66,7 @@ async function handler(req, res) {
         pending: pending.map(({ commodity, category, region, status, source_count, observed_on }) =>
           ({ commodity, category, region, status, source_count, observed_on })),
         generated_at: new Date().toISOString(),
-        note: "Giá theo thời điểm, chỉ công bố khi ít nhất 2 nguồn độc lập khớp nhau. Xác nhận lại khi mua bán."
+        note: "Giá mang tính tham khảo tại thời điểm cập nhật và chỉ được công bố khi có ít nhất hai nguồn độc lập thống nhất. Vui lòng xác nhận lại trước khi giao dịch."
       },
       "public, s-maxage=300, stale-while-revalidate=3600"
     );

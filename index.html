@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tìm tin tức giá gạo trực tuyến</title>
+<title>Bảng giá nông sản đã kiểm chứng | Gạo Ngon Miền Tây</title>
+<meta name="description" content="Bảng giá lúa gạo, cà phê, hồ tiêu, sầu riêng và cao su được đối chiếu từ nhiều nguồn độc lập, kèm tin tức thị trường nông sản mới nhất.">
 <style>
   :root { color-scheme: light dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
   body { margin: 0; background: #f6f3ea; color: #26300f; }
@@ -39,32 +40,32 @@
 </head>
 <body>
 <header>
-  <h1>🌾 Tìm tin tức giá gạo trực tuyến</h1>
-  <p class="sub">Bảng giá lúa gạo, cà phê và nông sản đã kiểm chứng, kèm tin mới từ Google News.</p>
+  <h1>Bảng giá nông sản đã kiểm chứng</h1>
+  <p class="sub">Giá lúa gạo, cà phê, hồ tiêu, sầu riêng và cao su được đối chiếu từ nhiều nguồn độc lập, kèm tin tức thị trường mới nhất.</p>
 </header>
 <main>
   <section class="prices" aria-live="polite">
-    <h2>Bảng giá nông sản đã kiểm chứng</h2>
-    <p class="note">Chỉ công bố khi ít nhất 2 nguồn độc lập khớp nhau. Giá theo thời điểm, xác nhận lại khi mua bán.</p>
-    <div id="price-table"><p class="status">Đang tải bảng giá...</p></div>
+    <h2>Giá tham khảo mới nhất</h2>
+    <p class="note">Giá chỉ được công bố khi có ít nhất hai nguồn độc lập thống nhất về mặt hàng, khu vực và đơn vị tính. Giá mang tính tham khảo tại thời điểm cập nhật; vui lòng xác nhận lại trước khi giao dịch.</p>
+    <div id="price-table"><p class="status">Đang tải bảng giá…</p></div>
     <p class="pending" id="price-pending"></p>
   </section>
   <form id="search-form">
-    <input id="query" type="search" value="giá gạo hôm nay" aria-label="Từ khóa tìm kiếm" placeholder="Ví dụ: giá lúa OM5451, giá gạo xuất khẩu...">
+    <input id="query" type="search" value="giá gạo hôm nay" aria-label="Từ khóa tìm kiếm" placeholder="Ví dụ: giá lúa OM5451, giá cà phê Robusta">
     <select id="when" aria-label="Khoảng thời gian">
       <option value="1d">24 giờ qua</option>
       <option value="7d" selected>7 ngày qua</option>
       <option value="30d">30 ngày qua</option>
     </select>
-    <button type="submit">Tìm tin</button>
+    <button type="submit">Tìm kiếm</button>
   </form>
   <div class="chips" id="chips"></div>
   <p class="status" id="status" role="status"></p>
   <section id="results" aria-live="polite"></section>
 </main>
-<footer>Nguồn tin thuộc về các báo đăng tải. Hãy mở bài gốc để kiểm chứng giá và ngày đăng trước khi mua bán.</footer>
+<footer>Bản quyền nội dung thuộc về cơ quan báo chí đăng tải. Thông tin giá chỉ mang tính tham khảo; vui lòng đối chiếu bài viết gốc và xác nhận lại trước khi giao dịch.</footer>
 <script>
-const SUGGESTIONS = ["giá gạo hôm nay", "giá lúa hôm nay", "giá gạo xuất khẩu", "giá lúa OM5451", "giá gạo ST25", "thị trường lúa gạo đồng bằng sông Cửu Long"];
+const SUGGESTIONS = ["Giá gạo hôm nay", "Giá lúa hôm nay", "Giá gạo xuất khẩu", "Giá lúa OM5451", "Giá cà phê Robusta", "Thị trường nông sản Đồng bằng sông Cửu Long"];
 const form = document.getElementById("search-form");
 const queryInput = document.getElementById("query");
 const whenSelect = document.getElementById("when");
@@ -175,10 +176,10 @@ async function search() {
   const when = whenSelect.value;
   const cached = readCache(query, when);
   if (cached && cached.length) {
-    renderItems(cached, query, "bản lưu trong 10 phút gần nhất");
+    renderItems(cached, query, "kết quả đã lưu trong 10 phút gần nhất");
     return;
   }
-  statusEl.textContent = "Đang tìm tin mới...";
+  statusEl.textContent = "Đang tìm kiếm tin tức…";
   resultsEl.innerHTML = "";
   let data = null;
   try {
@@ -188,11 +189,11 @@ async function search() {
   } catch (error) { /* API lỗi hoặc hết giờ: hiện liên kết dự phòng bên dưới */ }
   const items = Array.isArray(data?.items) ? data.items : [];
   if (!items.length) {
-    renderFallback(query, "Chưa tải trực tiếp được danh sách tin, bạn mở các nguồn dưới đây nhé:");
+    renderFallback(query, "Không thể tải trực tiếp danh sách tin vào lúc này. Vui lòng tham khảo các nguồn sau:");
     return;
   }
   writeCache(query, when, items);
-  renderItems(items, query, data.stale ? "nguồn tin đang lỗi, đây là bản lưu gần nhất" : "");
+  renderItems(items, query, data.stale ? "kết quả từ bản lưu gần nhất do nguồn tin tạm thời gián đoạn" : "");
 }
 
 function formatPrice(value) {
@@ -211,12 +212,12 @@ async function loadPrices() {
       tableEl.innerHTML = "";
       const empty = document.createElement("p");
       empty.className = "status";
-      empty.textContent = "Chưa có giá nào qua được cổng kiểm chứng nhiều nguồn.";
+      empty.textContent = "Hiện chưa có mặt hàng nào đáp ứng đủ điều kiện công bố giá.";
       tableEl.appendChild(empty);
     } else {
       const table = document.createElement("table");
       const head = document.createElement("tr");
-      for (const label of ["Loại", "Giá", "Ngày", "Nguồn kiểm chứng"]) {
+      for (const label of ["Mặt hàng", "Giá tham khảo", "Ngày cập nhật", "Nguồn đối chiếu"]) {
         const th = document.createElement("th");
         th.textContent = label;
         head.appendChild(th);
@@ -228,7 +229,9 @@ async function loadPrices() {
         name.textContent = `${item.category} ${item.commodity} (${item.region})`;
         const price = document.createElement("td");
         price.className = "price";
-        price.textContent = `${formatPrice(item.price_low)}–${formatPrice(item.price_high)} ${item.unit}`;
+        price.textContent = item.price_low === item.price_high
+          ? `${formatPrice(item.price_low)} ${item.unit}`
+          : `${formatPrice(item.price_low)}–${formatPrice(item.price_high)} ${item.unit}`;
         const date = document.createElement("td");
         date.textContent = new Date(`${item.observed_on}T00:00:00`).toLocaleDateString("vi-VN");
         const src = document.createElement("td");
@@ -251,14 +254,14 @@ async function loadPrices() {
     const pending = Array.isArray(data.pending) ? data.pending : [];
     if (pending.length) {
       const labels = pending.map((item) =>
-        `${item.category} ${item.commodity} (${item.status === "source_conflict" ? "nguồn đang chênh nhau" : "mới có một nguồn"})`);
-      pendingEl.textContent = `Đang kiểm chứng thêm, chưa công bố giá: ${labels.join("; ")}.`;
+        `${item.category} ${item.commodity} (${item.status === "source_conflict" ? "các nguồn chưa thống nhất" : "chưa đủ nguồn đối chiếu"})`);
+      pendingEl.textContent = `Các mặt hàng sau đang được kiểm chứng thêm và chưa công bố giá: ${labels.join("; ")}.`;
     }
   } catch (error) {
     tableEl.innerHTML = "";
     const failed = document.createElement("p");
     failed.className = "status";
-    failed.textContent = "Chưa tải được bảng giá, bạn xem tin tức bên dưới nhé.";
+    failed.textContent = "Không thể tải bảng giá vào lúc này. Vui lòng thử lại sau hoặc tham khảo tin tức bên dưới.";
     tableEl.appendChild(failed);
   }
 }
