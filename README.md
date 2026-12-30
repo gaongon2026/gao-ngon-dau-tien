@@ -11,7 +11,7 @@
 - Nếu không tải trực tiếp được danh sách tin, ứng dụng đưa liên kết dự phòng tới Google News, Bing News và tìm kiếm web.
 - Kết quả tìm kiếm được lưu đệm 10 phút trong phiên trình duyệt, mỗi lần gọi API có giới hạn chờ 8 giây, tin trùng bị loại và tin mới nhất hiển thị trước.
 - Tin được lấy qua API riêng `GET /api/news?q=...&when=1d|7d|30d` chạy trên Vercel: máy chủ gọi Google News RSS thay trình duyệt (không qua proxy công cộng), lưu đệm 15 phút, giới hạn 60 yêu cầu/phút cho mỗi địa chỉ IP, nguồn tin lỗi thì trả bản lưu cũ. Bản GitHub Pages gọi sang API của bản Vercel.
-- Bảng giá đã kiểm chứng qua `GET /api/prices`: quan sát giá lưu trong Neon Postgres, dữ liệu hạt giống đã duyệt ở `data/seed-observations.json` được đồng bộ vào cơ sở dữ liệu. Chỉ công bố giá khi ít nhất 2 nguồn độc lập, cùng loại/đơn vị/khu vực, quan sát trong vòng 3 ngày, chênh không quá 5% và khoảng giá giao nhau; nguồn chênh nhau hoặc mới có một nguồn thì ghi "đang kiểm chứng", không công bố giá.
+- Bảng giá nông sản đã kiểm chứng qua `GET /api/prices` (lúa gạo, cà phê, hồ tiêu, sầu riêng, cao su): quan sát giá lưu trong Neon Postgres, dữ liệu hạt giống đã duyệt ở `data/seed-observations.json` được đồng bộ vào cơ sở dữ liệu. Chỉ công bố giá khi ít nhất 2 nguồn độc lập, cùng loại/đơn vị/khu vực, quan sát trong vòng 3 ngày, chênh không quá 5% và khoảng giá giao nhau; nguồn chênh nhau hoặc mới có một nguồn thì ghi "đang kiểm chứng", không công bố giá.
 
 Thiết kế hệ thống và lộ trình mở rộng theo giai đoạn nằm ở [ARCHITECTURE.md](ARCHITECTURE.md).
 
